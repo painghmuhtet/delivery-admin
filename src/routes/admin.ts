@@ -1,14 +1,10 @@
 import { Env } from '../types';
-import { authenticate } from '../middleware/auth'; // Admin Auth ကို ဒီမှာ ချိတ်ရမယ်
 
 export async function handleAdminRoutes(request: Request, env: Env, path: string): Promise<Response | null> {
     const method = request.method;
 
-    // ၁။ Admin Dashboard အတွက် Delivery အားလုံး ဆွဲထုတ်ခြင်း
+    // ၁။ Delivery အားလုံး ဆွဲထုတ်ခြင်း
     if (path === '/api/admin/deliveries' && method === 'GET') {
-        // လက်ရှိ Demo အတွက် Auth ကို ခဏ ကျော်ထားမယ် (နောက်မှ ပြင်မယ်)
-        // const admin = await authenticateAdmin(request, env); 
-
         const { results } = await env.DB.prepare(`
             SELECT d.*, dr.first_name || ' ' || dr.last_name as driver_name 
             FROM deliveries d
@@ -19,7 +15,7 @@ export async function handleAdminRoutes(request: Request, env: Env, path: string
         return Response.json({ deliveries: results });
     }
 
-    // ၂။ Driver တွေကို Assign လုပ်ခြင်း (PATCH /api/admin/deliveries/:id/assign)
+    // ၂။ Driver Assign လုပ်ခြင်း
     if (path.startsWith('/api/admin/deliveries/') && path.endsWith('/assign') && method === 'PATCH') {
         const deliveryId = path.split('/')[4];
         const body: any = await request.json();
@@ -31,7 +27,7 @@ export async function handleAdminRoutes(request: Request, env: Env, path: string
         return Response.json({ message: 'Driver assigned' });
     }
 
-    // ၃။ COD Reconcile (Admin က ငွေလက်ခံရယူပြီးကြောင်း အတည်ပြုခြင်း)
+    // ၃။ COD ငွေလက်ခံရယူပြီးကြောင်း အတည်ပြုခြင်း
     if (path.startsWith('/api/admin/cod/') && path.endsWith('/remit') && method === 'PATCH') {
         const driverId = path.split('/')[4];
         
